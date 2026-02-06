@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine?</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: sans-serif;
+            background-color: #fff5f5;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* A középső tartalom doboza */
+        .main-ui {
+            z-index: 10;
+            text-align: center;
+            padding: 20px;
+            max-width: 90%;
+        }
+
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #333;
+            margin: 0;
+        }
+
+        .heart {
+            color: red;
+            font-size: 1.8rem;
+        }
+
+        #buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        #yes { background-color: #28a745; font-size: 20px; }
+        #no { background-color: #dc3545; font-size: 20px; }
+
+        /* A random GIF stílusa */
+        #random-gif-element {
+            position: absolute;
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 1;
+        }
+
+        #final-gif {
+            display: none;
+            width: 200px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <img id="final-gif" src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExMjF0cjhnOW1heHJ0b2x5YzVyNmR1MDd2eTQzOWRuaWkyZ2FsOWlxNCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/IzXiddo2twMmdmU8Lv/giphy.gif">
+    
+    <img id="random-gif-element" src="" alt="sad">
+
+    <div class="main-ui" id="ui-box">
+        <div class="header-container">
+            <span class="heart">❤</span>
+            <h1 id="question">Will you be my valentine?</h1>
+            <span class="heart">❤</span>
+        </div>
+        
+        <div id="buttons">
+            <button id="yes" onclick="sayYes()">Igen</button>
+            <button id="no" onclick="shrinkNo()">Nem</button>
+        </div>
+    </div>
+
+    <script>
+        let yesSize = 20;
+        let noSize = 20;
+        
+        const sadGifs = [
+            "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExZWluZTR2b2pldHp2ZmN3NGJ0NGdnbTJwY2R1emwzamc0cnNrMHJ1aSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/fFa05KbZowXiEIyRse/giphy.gif",
+            "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExbncybHd5OWllaWR1eDJobmZiNHR6aHI0MmJ2bDZrenQxc285YjU0MyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/OzlmyoTC2n3aOTXGFi/giphy.gif",
+            "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExdWtocXpvaTA2bmV4Z2h1NzRpa3loN2hnNGUwM3Jvc2p4NmJ1dnZ0YSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/YZOsKxJfmvzG0/giphy.gif",
+            "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExZWE0cWlrb3MzYnJjZm02NmdhdnBnd2dmazA4Mml2YjE5ZDN0NTl4biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/mrZcf6eYn3bz2/giphy.gif",
+            "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3MWx0Y2c5aTBrenY3MmU3MjVkbHNsbzhoNmdxdTJqbmp5OWoyd2Q2YSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/dvxq3BtNLK6KEgTryW/giphy.gif"
+        ];
+
+        function shrinkNo() {
+            const gifImg = document.getElementById('random-gif-element');
+            const uiBox = document.getElementById('ui-box').getBoundingClientRect();
+            
+            // Véletlen GIF kiválasztása
+            gifImg.src = sadGifs[Math.floor(Math.random() * sadGifs.length)];
+            gifImg.style.display = "block";
+
+            // Olyan pozíció keresése, ami nincs a szöveg mögött
+            let x, y;
+            const padding = 20;
+            const gifSize = 130;
+
+            // Addig sorsolunk, amíg a kép nem ütközik a középső szöveggel
+            do {
+                x = Math.random() * (window.innerWidth - gifSize - padding);
+                y = Math.random() * (window.innerHeight - gifSize - padding);
+            } while (
+                x < uiBox.right + padding &&
+                x + gifSize > uiBox.left - padding &&
+                y < uiBox.bottom + padding &&
+                y + gifSize > uiBox.top - padding
+            );
+
+            gifImg.style.left = x + 'px';
+            gifImg.style.top = y + 'px';
+
+            // Gombok méretezése
+            yesSize += 15;
+            noSize = Math.max(noSize - 2, 8);
+            
+            document.getElementById('yes').style.fontSize = yesSize + "px";
+            document.getElementById('yes').style.padding = (yesSize/1.5) + "px " + (yesSize) + "px";
+            document.getElementById('no').style.fontSize = noSize + "px";
+        }
+
+        function sayYes() {
+            document.getElementById('random-gif-element').style.display = "none";
+            document.getElementById('question').innerHTML = "Tudtam, hogy igent fogsz mondani! Nagyon nagyon szeretlek!";
+            document.getElementById('final-gif').style.display = "block";
+            document.getElementById('buttons').style.display = "none";
+        }
+    </script>
+
+</body>
+</html>
